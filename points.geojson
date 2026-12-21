@@ -1,0 +1,51 @@
+{
+  "type": "FeatureCollection",
+  "name": "points",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "id": 1, "name": "г. Ишимбай", "territory": "Ишимбайский район" },
+      "geometry": { "type": "Point", "coordinates": [56.0439, 53.4546] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": 2, "name": "с. Макарово", "territory": "Ишимбайский район" },
+      "geometry": { "type": "Point", "coordinates": [56.6115, 53.6458] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": 3, "name": "Шихан Торатау", "territory": "Ишимбайский район" },
+      "geometry": { "type": "Point", "coordinates": [56.0968, 53.5546] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": 4, "name": "с. Петровское", "territory": "Ишимбайский район" },
+      "geometry": { "type": "Point", "coordinates": [56.3775, 53.5882] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": 5, "name": "с. Верхотор", "territory": "Ишимбайский район" },
+      "geometry": { "type": "Point", "coordinates": [56.3324, 53.2045] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": 6, "name": "Windsor Reservoir — южная дамба", "territory": "БПЛА (Windsor Reservoir)" },
+      "geometry": { "type": "Point", "coordinates": [-104.8880, 40.5285] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": 7, "name": "Windsor Reservoir — центр", "territory": "БПЛА (Windsor Reservoir)" },
+      "geometry": { "type": "Point", "coordinates": [-104.8875, 40.5370] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": 8, "name": "Windsor Reservoir — северный берег", "territory": "БПЛА (Windsor Reservoir)" },
+      "geometry": { "type": "Point", "coordinates": [-104.8865, 40.5455] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": 9, "name": "Windsor Reservoir — восточный пост", "territory": "БПЛА (Windsor Reservoir)" },
+      "geometry": { "type": "Point", "coordinates": [-104.8815, 40.5360] }
+    }
+  ]
+}
