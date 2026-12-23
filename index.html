@@ -2,115 +2,341 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8" />
-  <title>OpenLayers + GeoTIFF</title>
+  <title>Геопортал — Ишимбайский район (Вкладки)</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
   <!-- OpenLayers CSS -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@v9.2.4/ol.css" />
 
+  <!-- Шрифт из Google Fonts (Оформление 9 — п. 13) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;700&display=swap" rel="stylesheet">
+
   <style>
+    * { box-sizing: border-box; }
     html, body {
       height: 100%;
       margin: 0;
       padding: 0;
+      font-family: 'Fira Sans', Arial, sans-serif;
     }
     #map {
       height: 100vh;
       width: 100vw;
     }
-    .info {
+
+    /* Общее меню трёхстраничного сайта (п. 24) */
+    .site-nav {
+      position: absolute;
+      z-index: 1100;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 4px;
+      padding: 6px;
+      background: #004d40;
+      border-radius: 8px;
+      box-shadow: 0 3px 14px rgba(0,0,0,0.3);
+      max-width: calc(100% - 24px);
+    }
+    .site-nav a {
+      color: #e0f2f1;
+      text-decoration: none;
+      padding: 7px 14px;
+      border-radius: 5px;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+    .site-nav a:hover { background: rgba(255,255,255,0.16); }
+    .site-nav a.current { background: #00897b; color: white; font-weight: 700; }
+
+    /* Общая карточка Оформления 9 (п. 13): вкладки + содержимое */
+    .panel {
       position: absolute;
       top: 10px;
       right: 10px;
-      padding: 6px 8px;
-      font: 14px/16px Arial, sans-serif;
+      width: 270px;
       background: white;
-      background: rgba(255,255,255,0.8);
-      box-shadow: 0 0 15px rgba(0,0,0,0.2);
-      border-radius: 5px;
+      border-radius: 8px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+      z-index: 1000;
+      overflow: hidden;
     }
-    .info h4 {
-      margin: 0 0 5px;
-      color: #777;
+    .tabs {
+      display: flex;
     }
+    .tab {
+      flex: 1;
+      padding: 11px 4px;
+      border: none;
+      background: #e0f2f1;
+      color: #00695c;
+      font-family: inherit;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .tab.current {
+      background: white;
+      font-weight: 700;
+      box-shadow: inset 0 -3px 0 #00897b;
+    }
+    .layer-controls {
+      padding: 10px 12px;
+      max-height: 76vh;
+      overflow-y: auto;
+    }
+    .layer-controls h4 {
+      margin: 10px 0 6px;
+      font-size: 13px;
+      color: #00695c;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .layer-controls h4:first-child { margin-top: 2px; }
+    .layer-group { margin: 0; }
+    .layer-controls button {
+      display: block;
+      width: 100%;
+      margin: 5px 0;
+      padding: 8px 11px;
+      border: 1px solid #b2dfdb;
+      border-radius: 4px;
+      background: white;
+      color: #1f2d2b;
+      font-family: inherit;
+      font-size: 13.5px;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .layer-controls button:hover { background: #e0f2f1; }
+    .layer-controls button.active {
+      background: #00897b;
+      border-color: #00897b;
+      color: white;
+      font-weight: 700;
+    }
+    .layer-controls button.new-layer-btn {
+      border-left: 4px solid #ff9800;
+    }
+    .layer-controls button.new-layer-btn.active {
+      background: #ef6c00;
+      border-color: #ef6c00;
+      color: white;
+    }
+    .layer-controls button.filter-btn {
+      border-left: 4px solid #7b1fa2;
+    }
+    .layer-controls button.filter-btn.on {
+      background: #7b1fa2;
+      border-color: #7b1fa2;
+      color: white;
+      font-weight: 700;
+    }
+    .control-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin: 7px 0;
+      font-size: 13px;
+      color: #263238;
+    }
+    .control-row input[type="range"] { width: 120px; accent-color: #00897b; }
+    .control-row input[type="color"] { width: 40px; height: 26px; padding: 0; border: 1px solid #b2dfdb; border-radius: 4px; cursor: pointer; }
+    .divider { border: 0; border-top: 1px solid #e0f2f1; margin: 10px 0; }
+
+    /* Скрываем неактивную вкладку */
+    .tab-content.hide { display: none; }
+
+    /* Информационная плашка снизу слева */
+    .info {
+      position: absolute;
+      bottom: 42px;
+      left: 10px;
+      max-width: 270px;
+      padding: 8px 12px;
+      background: rgba(255,255,255,0.94);
+      border-radius: 8px;
+      border-left: 4px solid #00897b;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+      font-size: 13px;
+      z-index: 900;
+    }
+    .info h4 { margin: 0 0 4px; color: #00897b; font-size: 14px; }
+
+    /* Легенда карты (п. 26) */
+    .legend {
+      position: absolute;
+      z-index: 900;
+      right: 10px;
+      bottom: 32px;
+      padding: 10px 14px;
+      background: rgba(255,255,255,0.94);
+      border-radius: 8px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+      font-size: 12px;
+      line-height: 20px;
+      color: #1f2d2b;
+    }
+    .legend h4 { margin: 0 0 5px; font-size: 13px; color: #00695c; }
+    .swatch {
+      display: inline-block;
+      width: 16px;
+      height: 11px;
+      margin-right: 6px;
+      vertical-align: middle;
+      border: 1.5px solid #333;
+    }
+    .swatch.star {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: gold;
+      border: 1.5px solid #333;
+    }
+    .swatch.line {
+      height: 0;
+      border: 0;
+      border-top: 3px dashed #d50000;
+    }
+
+    /* Всплывающее окно (п. 21) */
+    .popup {
+      min-width: 180px;
+      max-width: 280px;
+      padding: 10px 12px;
+      background: white;
+      color: #222;
+      border-radius: 8px;
+      border-top: 3px solid #00897b;
+      box-shadow: 0 3px 14px rgba(0,0,0,0.3);
+      font-size: 13px;
+      line-height: 18px;
+    }
+    .popup b { color: #00695c; }
+    .popup-row { margin-top: 3px; }
+
+    /* Координаты курсора */
+    .mouse-position {
+      position: absolute;
+      z-index: 900;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 4px 12px;
+      background: rgba(0, 77, 64, 0.85);
+      color: white;
+      border-radius: 4px;
+      font: 12px monospace;
+      min-width: 210px;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .ol-scale-line { left: 10px; bottom: 8px; }
+    .ol-full-screen { top: 64px; left: 10px; right: auto; }
+
     .loading {
       position: absolute;
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
+      padding: 16px 22px;
+      border-radius: 8px;
+      z-index: 1200;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.28);
       background: white;
-      padding: 20px;
-      border-radius: 5px;
-      z-index: 1000;
-      box-shadow: 0 0 10px rgba(0,0,0,0.3);
-    }
-    .layer-controls {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      background: white;
-      background: rgba(255,255,255,0.8);
-      padding: 10px;
-      border-radius: 5px;
-      box-shadow: 0 0 15px rgba(0,0,0,0.2);
-      z-index: 1000;
-      max-height: 80vh;
-      overflow-y: auto;
-    }
-    .layer-controls button {
-      display: block;
-      margin: 5px 0;
-      padding: 8px 12px;
-      width: 100%;
-      cursor: pointer;
-      border: 1px solid #ddd;
-      border-radius: 3px;
-      background: white;
-      text-align: left;
-    }
-    .layer-controls button.active {
-      background-color: #4CAF50;
-      color: white;
-      font-weight: bold;
-    }
-    .layer-controls button.geojson-active {
-      background-color: #2196F3;
-      color: white;
-    }
-    .layer-controls h4 {
-      margin: 0 0 10px 0;
-      color: #333;
-    }
-    .layer-group {
-      margin: 10px 0;
-      padding: 5px;
-      border-left: 3px solid #ccc;
+      font-weight: 700;
+      color: #00695c;
     }
   </style>
 </head>
 <body>
   <div id="map"></div>
-  
-  <!-- Блок управления слоями -->
-  <div class="layer-controls">
-    <h4>Растровые слои</h4>
-    <button id="layer1" class="active">БПЛА (0.05 M)</button>
-    <button id="layer2">Геология</button>
-    <button id="layer3">Landsat RGB (30M)</button>
-    <button id="layer4">Landsat NSA (30M)</button>
-    <button id="layer5">SRTM (30M)</button>
-    
-    <div class="layer-group">
-      <h4>Векторные слои</h4>
-      <button id="togglePoints">Точки</button>
-      <button id="toggleLines">Линии</button>
-      <button id="togglePolygons">Полигоны</button>
-      <button id="clearVectors">Очистить векторы</button>
+
+  <!-- Общее меню 3-страничного сайта -->
+  <nav class="site-nav">
+    <a href="index.html" class="current">🗺 Карта</a>
+    <a href="info.html">ℹ️ Информация</a>
+    <a href="about.html">👥 О проекте</a>
+  </nav>
+
+  <!-- Карточка с вкладками (Оформление 9 — п. 13) -->
+  <div class="panel">
+    <div class="tabs">
+      <button class="tab current" data-target="rasterTab">Растры</button>
+      <button class="tab" data-target="vectorTab">Векторы</button>
+      <button class="tab" data-target="toolsTab">Фильтры</button>
+    </div>
+
+    <div class="layer-controls">
+      <!-- Вкладка 1: Растры и основные/доп. слои -->
+      <div class="tab-content" id="rasterTab">
+        <h4>Основные слои</h4>
+        <button id="layer1" class="active">БПЛА (0.05 M)</button>
+        <button id="layer2">Геология</button>
+        <button id="layer3">Landsat RGB (30M)</button>
+        <button id="layer4">Landsat NSA (30M)</button>
+        <button id="layer5">SRTM (30M)</button>
+
+        <hr class="divider" />
+        <h4>Новые слои</h4>
+        <button id="layer6" class="new-layer-btn">Спутниковая карта Esri</button>
+        <button id="layer7" class="new-layer-btn">Топографическая карта</button>
+        <button id="layer8" class="new-layer-btn">Тепловая карта точек</button>
+
+        <hr class="divider" />
+        <div class="control-row">
+          <span>Прозрачность: <strong id="opacityValue">90</strong>%</span>
+          <input type="range" id="opacitySlider" min="10" max="100" value="90" />
+        </div>
+      </div>
+
+      <!-- Вкладка 2: Векторы и настройка их цветов -->
+      <div class="tab-content layer-group hide" id="vectorTab">
+        <h4>Векторные слои</h4>
+        <button id="togglePoints">Точки — звёзды</button>
+        <button id="toggleLines">Линии — пунктир</button>
+        <button id="togglePolygons">Полигоны — точечная граница</button>
+        <button id="clearVectors">Очистить векторы</button>
+
+        <hr class="divider" />
+        <h4>Цвета полигонов</h4>
+        <label class="control-row">Заливка <input type="color" id="fillColor" value="#00897b" /></label>
+        <label class="control-row">Граница <input type="color" id="strokeColor" value="#004d40" /></label>
+        <label class="control-row">Непрозрачность <input type="range" id="fillOpacity" min="5" max="100" value="30" /></label>
+        <label class="control-row">Толщина <input type="range" id="strokeWidth" min="1" max="8" value="2" /></label>
+      </div>
+
+      <!-- Вкладка 3: Фильтры и ссылки -->
+      <div class="tab-content hide" id="toolsTab">
+        <h4>Фильтры карты</h4>
+        <button id="filterBrightness" class="filter-btn">Яркость (+25%)</button>
+        <button id="filterContrast" class="filter-btn">Контрастность (+30%)</button>
+        <button id="toggleGrid" class="filter-btn">Сетка координат</button>
+
+        <hr class="divider" />
+        <h4>Ссылки</h4>
+        <button id="openWiki">Википедия: Ишимбайский район</button>
+        <button id="openInfo">Подробнее о слоях</button>
+      </div>
     </div>
   </div>
-  
-  <div class="info" id="info"><h4>GeoTIFF Viewer</h4>...</div>
+
+  <div class="info" id="info"><h4>GeoTIFF Viewer</h4>Загрузка...</div>
   <div class="loading" id="loading">Загрузка карты...</div>
+  <div id="popup" class="popup" style="display:none"></div>
+  <div id="mousePosition" class="mouse-position"></div>
+
+  <div class="legend">
+    <h4>Легенда</h4>
+    <div><span class="swatch star"></span>Точки-звёзды (объекты)</div>
+    <div><span class="swatch line"></span>Линии-пунктир (дороги / реки)</div>
+    <div><span class="swatch" style="background:rgba(0,137,123,0.3);border:2px dotted #004d40"></span>Полигоны (зоны)</div>
+    <div><span class="swatch" style="background:#DC9656"></span>Геология (цвета по полю Тип)</div>
+  </div>
 
   <!-- OpenLayers + geotiff.js -->
   <script src="https://cdn.jsdelivr.net/npm/ol@v9.2.4/dist/ol.js"></script>

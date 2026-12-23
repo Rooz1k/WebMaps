@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Информация — Ишимбайский район</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="pages.css" />
+</head>
+<body>
+  <nav class="top-nav">
+    <a href="index.html">🗺 Карта</a>
+    <a href="info.html" class="current">ℹ️ Информация</a>
+    <a href="about.html">👥 О проекте</a>
+  </nav>
+
+  <main class="container">
+    <section class="card">
+      <h1>Ишимбайский район Республики Башкортостан</h1>
+      <p>
+        <strong>Ишимбайский район</strong> расположен в южной части Республики Башкортостан, на стыке
+        Предуральского краевого прогиба и западного склона Южного Урала (Башкирского мегаантиклинория).
+        Административный центр — город <strong>Ишимбай</strong>. Площадь района составляет около <strong>4 006 км²</strong>.
+      </p>
+      <p>
+        Территория района отличается контрастным геологическим строением: с запада на восток последовательно
+        сменяются четвертичные и неогеновые отложения долины реки Белой, пермские породы (включая знаменитые
+        нижнепермские рифовые массивы — шиханы, такие как Торатау), каменноугольные и девонские складчатые пояса,
+        а в горной восточной части выходят древнейшие докембрийские отложения венда и верхнего рифея.
+      </p>
+      <a class="btn-back" href="index.html">← Вернуться к интерактивной карте</a>
+    </section>
+
+    <section class="card">
+      <h2>Состав слоёв геопортала</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Слой</th>
+            <th>Файл / Источник</th>
+            <th>Разрешение и описание</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>БПЛА (0.05 M)</strong></td>
+            <td><code>my1_rgb_fixed.tif</code></td>
+            <td>Высокодетальный ортофотоплан участка <em>Windsor Reservoir</em> (OpenAerialMap, 0.05 м/пикс, EPSG:3857)</td>
+          </tr>
+          <tr>
+            <td><strong>Геология</strong></td>
+            <td><code>3.geojson</code></td>
+            <td>Оцифрованная геологическая карта Ишимбайского района (12 стратиграфических подразделений, EPSG:4326)</td>
+          </tr>
+          <tr>
+            <td><strong>Landsat RGB (30M)</strong></td>
+            <td><code>Landsat.tif</code></td>
+            <td>Безоблачная мозаика Landsat 8–9 C2 L2 (каналы 4–3–2, естественные цвета, 30 м) на Ишимбайский район</td>
+          </tr>
+          <tr>
+            <td><strong>Landsat NSA (30M)</strong></td>
+            <td><code>Sentinal.tif</code></td>
+            <td>Композит Landsat 8 C2 L2 (каналы 5–6–1: NIR / SWIR1 / Coastal, 30 м) на территорию съёмки БПЛА</td>
+          </tr>
+          <tr>
+            <td><strong>SRTM (30M)</strong></td>
+            <td><code>Umbra3.tif</code></td>
+            <td>Цифровая модель рельефа NASADEM / SRTM (30 м, высоты 119–761 м, палитра <em>Spectral</em>)</td>
+          </tr>
+          <tr>
+            <td><strong>Векторные слои</strong></td>
+            <td><code>points/lines/polygons.geojson</code></td>
+            <td>Точечные, линейные и полигональные объекты на обеих территориях (Ишимбайский район + БПЛА)</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Условные обозначения геологического слоя (3.geojson)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Индекс</th>
+            <th>Стратиграфическое подразделение</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="badge" style="background:#DCE2C6">Q</span></td><td>Четвертичная система (глины, пески, песчано-гравийные смеси)</td></tr>
+          <tr><td><span class="badge" style="background:#F7E87A">N</span></td><td>Неогеновая система (пески, глины, галечники)</td></tr>
+          <tr><td><span class="badge" style="background:#E7D2B8">P2t</span></td><td>Верхняя пермь, татарский ярус (песчаники, алевролиты, конгломераты)</td></tr>
+          <tr><td><span class="badge" style="background:#E9D9A4">P2kz</span></td><td>Верхняя пермь, казанский ярус (песчаники, аргиллиты, известняки)</td></tr>
+          <tr><td><span class="badge" style="background:#E8B98A">P2u</span></td><td>Верхняя пермь, уфимский ярус (аргиллиты, песчаники, гипсы)</td></tr>
+          <tr><td><span class="badge" style="background:#F2DFB8">P1k</span></td><td>Нижняя пермь, кунгурский ярус (ангидриты, гипсы, доломиты, соли)</td></tr>
+          <tr><td><span class="badge" style="background:#DC9656">P1ar</span></td><td>Нижняя пермь, артинский ярус (известняки, ангидриты, песчаники)</td></tr>
+          <tr><td><span class="badge" style="background:#9BB0B3">C2+3</span></td><td>Средний и верхний карбон объединённые (известняки, песчаники)</td></tr>
+          <tr><td><span class="badge" style="background:#7C96A0">C1</span></td><td>Нижний карбон (аргиллиты, алевролиты, известняки)</td></tr>
+          <tr><td><span class="badge" style="background:#A66E4E;color:#fff">D</span></td><td>Девон объединённый (песчаники, аргиллиты, известняки)</td></tr>
+          <tr><td><span class="badge" style="background:#ECC0C4">V</span></td><td>Венд, ашинская серия (песчаники, алевролиты, глинистые сланцы)</td></tr>
+          <tr><td><span class="badge" style="background:#EC9E9B">R3</span></td><td>Верхний рифей, каратауская серия (песчаники, доломиты, известняки)</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>
